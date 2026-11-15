@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twenty-Four Doors</title>
+<meta name="description" content="An advent calendar of small inventions from the House Between Signals. One door for each day of December, up to Christmas Eve. Colin the pigeon has his own way in.">
+<link rel="canonical" href="https://advent.novacenepress.com/">
+<meta property="og:title" content="Twenty-Four Doors">
+<meta property="og:description" content="An advent calendar of small inventions from the House Between Signals. One door a day until Christmas Eve.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://advent.novacenepress.com/">
+<meta property="og:image" content="https://advent.novacenepress.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="/llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the cover painting stands on the left like the front of a house;
+   its twenty-four doors are set out beside it in the cover's own blue wash and brass.
+   One visual world, single theme by choice. */
+:root {
+  color-scheme: light;
+  --paper: #f3ecdc;
+  --paper-deep: #e7dcc4;
+  --ink: #2a3142;
+  --ink-soft: #5b6172;
+  --wash: #6a8db0;
+  --wash-deep: #3f6288;
+  --night: #1f3550;
+  --brass: #a67c2e;
+  --brass-light: #e6c877;
+  --display: "IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --body: "Spectral", "Iowan Old Style", Georgia, serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+img { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; }
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+  display: grid;
+  gap: 24px;
+  grid-template-areas: "head" "cover" "doors";
+}
+header { grid-area: head; }
+.cover { grid-area: cover; }
+.doors-section { grid-area: doors; }
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--brass);
+  font-weight: 500;
+}
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.sub {
+  margin: 10px 0 0;
+  max-width: 34em;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.status {
+  margin: 14px 0 0;
+  min-height: 1.6em;
+  font-family: var(--display);
+  font-size: 1.2rem;
+  color: var(--wash-deep);
+}
+
+.cover img {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.doors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.doors li { perspective: 700px; }
+
+.door {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 3px;
+  transform-style: preserve-3d;
+  -webkit-tap-highlight-color: transparent;
+}
+.door:focus-visible { outline: 3px solid var(--brass); outline-offset: 4px; }
+
+/* the doorway: a stone frame with the room behind */
+.behind {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--night);
+  box-shadow:
+    0 0 0 3px var(--paper-deep),
+    0 0 0 4px rgba(42, 49, 66, 0.35),
+    0 6px 14px -8px rgba(42, 49, 66, 0.5);
+}
+.behind img { width: 100%; height: 100%; object-fit: cover; }
+.behind::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 6px 0 14px -4px rgba(20, 30, 45, 0.55);
+  pointer-events: none;
+}
+
+/* the door leaf: blue-washed planks, brass knob, hinged on the left */
+.leaf {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  transform-origin: left center;
+  transition: transform 0.9s cubic-bezier(0.3, 0.1, 0.2, 1), filter 0.9s;
+  background:
+    repeating-linear-gradient(90deg,
+      transparent 0, transparent calc(25% - 1px),
+      rgba(22, 40, 62, 0.28) calc(25% - 1px), rgba(22, 40, 62, 0.28) 25%),
+    linear-gradient(172deg, #86a6c5 0%, var(--wash) 45%, var(--wash-deep) 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(22, 40, 62, 0.35),
+    inset 0 0 0 7px rgba(255, 255, 255, 0.07),
+    inset 0 -18px 24px -14px rgba(22, 40, 62, 0.5);
+}
+.leaf::after {
+  content: "";
+  position: absolute;
+  right: 9%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c9, var(--brass-light) 35%, var(--brass) 75%);
+  box-shadow: 0 1px 2px rgba(20, 30, 45, 0.6);
+}
+.num {
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 5.2vw, 2.6rem);
+  line-height: 1;
+  color: #f8ecc9;
+  text-shadow: 0 1px 0 rgba(22, 40, 62, 0.7), 0 0 10px rgba(22, 40, 62, 0.35);
+  transition: opacity 0.3s;
+}
+
+.door.open { z-index: 2; }
+.door.open .leaf { transform: rotateY(-101deg); filter: brightness(0.72); }
+.door.open .num { opacity: 0; }
+.door.open:hover .leaf { transform: rotateY(-108deg); }
+.door:not(.open):not(.locked):hover .leaf { transform: rotateY(-14deg); }
+
+.door.today:not(.open) .leaf {
+  box-shadow:
+    inset 0 0 0 2px rgba(22, 40, 62, 0.35),
+    inset 0 0 0 7px rgba(255, 255, 255, 0.07),
+    0 0 0 3px var(--brass-light),
+    0 0 22px 4px rgba(230, 200, 119, 0.75);
+}
+.door.locked { cursor: default; }
+.door.locked .leaf { filter: saturate(0.75); }
+.door.shake { animation: shake 0.45s; }
+@keyframes shake {
+  20% { transform: translateX(-4px); }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+}
+
+.foot {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--paper-deep);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.foot button {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--brass);
+  text-underline-offset: 3px;
+}
+.foot button:hover { color: var(--ink); }
+.foot button:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+[hidden] { display: none !important; }
+.books { margin-top: 44px; }
+.books h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  line-height: 1.1;
+}
+.books-intro { margin: 10px 0 0; max-width: 38em; }
+.book-list {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 22px 28px;
+}
+.book-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 2px solid var(--wash);
+}
+.book-list p { margin: 0; }
+.book-kind {
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brass);
+  font-weight: 500;
+}
+.book-list h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.book-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: auto !important; padding-top: 6px; font-size: 0.95rem; }
+.books a, .legal a {
+  color: var(--wash-deep);
+  text-decoration: underline;
+  text-decoration-color: var(--brass);
+  text-underline-offset: 3px;
+}
+.books a:hover, .legal a:hover { color: var(--ink); }
+.books a:focus-visible, .legal a:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+.lore { margin: 24px 0 0; max-width: 38em; color: var(--ink-soft); }
+.legal { margin-top: 36px; font-size: 0.8rem; line-height: 1.6; color: var(--ink-soft); }
+.legal p { margin: 0; max-width: 48em; }
+
+/* the card behind each door */
+dialog {
+  width: min(820px, calc(100vw - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 80px -20px rgba(10, 20, 35, 0.8);
+  overflow: auto;
+}
+dialog::backdrop { background: rgba(24, 40, 62, 0.78); }
+dialog figure { margin: 0; }
+dialog figure { background: #fbe8cd; }
+dialog figure img {
+  width: 100%;
+  height: auto;
+  max-height: min(615px, calc(100vh - 250px));
+  min-height: 160px;
+  object-fit: contain;
+}
+dialog figcaption { background: var(--paper); }
+dialog figcaption { padding: 20px 26px 8px; text-align: center; }
+.when {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--brass);
+  font-weight: 500;
+}
+dialog h2 {
+  margin: 6px 0 8px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 4.5vw, 2.3rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.line {
+  margin: 0 auto;
+  max-width: 30em;
+  font-style: italic;
+  font-size: 1.15rem;
+  text-wrap: balance;
+}
+.card-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px 18px;
+}
+.card-nav button {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  color: var(--wash-deep);
+}
+.card-nav button:hover:not(:disabled) { border-color: var(--wash); }
+.card-nav button:disabled { opacity: 0.3; cursor: default; }
+.card-nav button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+@media (min-width: 560px) {
+  .doors { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+}
+@media (min-width: 900px) {
+  .wrap {
+    grid-template-columns: minmax(300px, 0.78fr) 1.22fr;
+    grid-template-areas: "cover head" "cover doors";
+    grid-template-rows: auto 1fr;
+    column-gap: 48px;
+    padding: 40px 32px 48px;
+  }
+  .cover { position: sticky; top: 24px; align-self: start; }
+  .cover img { max-width: none; max-height: calc(100vh - 48px); object-fit: contain; object-position: top; }
+  .doors { gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaf, .num { transition: none; }
+  .door.shake { animation: none; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Advent 2026</p>
+    <h1>Twenty-Four Doors</h1>
+    <p class="sub">One small invention for each day of December, up to Christmas Eve.</p>
+    <p class="status" id="status" aria-live="polite"></p>
+  </header>
+
+  <div class="cover">
+    <img src="img/front.webp" width="1400" height="2095" alt="A tower of open doors grown through with branches, each doorway showing a different scene: a ship, mountains, a city, a library, a piano. A boy sits on the steps and reaches down to a woman in the sea below.">
+  </div>
+
+  <section class="doors-section" aria-label="The doors">
+    <ul class="doors" id="doors"></ul>
+    <div class="foot">
+      <button type="button" id="preview-toggle" aria-pressed="false">Maker’s key: unlock every door</button>
+      <button type="button" id="shut-all">Shut all the doors</button>
+    </div>
+
+    <section class="books" aria-labelledby="books-title">
+      <p class="eyebrow">Children of the Second Stack</p>
+      <h2 id="books-title">Follow Colin home</h2>
+      <p class="books-intro">Colin and the House Between Signals come from <em>Children of the Second Stack</em>, a series by Kirstin Stevens for readers of 10 to 14. If someone on your Christmas list would like to go further in, start here.</p>
+      <ul class="book-list">
+        <li>
+          <p class="book-kind">Book One</p>
+          <h3>The Dream of Eve and the Child Called Deux</h3>
+          <p>A child wakes in a strange room and meets a light called Eve, and learns to tell real friendship from technology built to keep hold of you.</p>
+          <p class="book-links"><a href="https://novacenepress.com/dream-of-eve.html">About the book</a><a href="https://www.amazon.co.uk/dp/191937986X">Paperback</a><a href="https://www.amazon.co.uk/dp/B0HF3MC71S">Kindle</a></p>
+        </li>
+        <li>
+          <p class="book-kind">Book Two</p>
+          <h3>The Drowned Stack</h3>
+          <p>Colin finds a girl beneath the River Tyne. Bringing her home means going down into a hidden place under the water.</p>
+          <p class="book-links"><a href="https://novacenepress.com/drowned-stack.html">About the book</a><a href="https://www.amazon.co.uk/dp/1919379886">Paperback</a><a href="https://www.amazon.co.uk/dp/B0HH8KTLY5">Kindle</a></p>
+        </li>
+        <li>
+          <p class="book-kind">Field guide</p>
+          <h3>Who Lives Between?</h3>
+          <p>A field guide to everyone who lives in the House Between Signals, with a portrait of each. Colin has an entry of his own.</p>
+          <p class="book-links"><a href="https://novacenepress.com/who-lives-between.html">About the book</a><a href="https://www.amazon.co.uk/dp/1919379894">Paperback</a></p>
+        </li>
+      </ul>
+      <p class="lore">More of the lore: read the stories as they arrive at <a href="https://www.lilithandeve.co.uk/">Lilith + Eve</a>, play <a href="https://siblings.novacenepress.com/">Siblings</a>, a game for two people sharing one keyboard, or browse everything at <a href="https://novacenepress.com/">Novacene Press</a>.</p>
+    </section>
+
+    <footer class="legal">
+      <p>© The Novacene Ltd. Verse-ality® is a registered trade mark of The Novacene Ltd (UK00004381891, classes 9, 41 and 42). <a href="https://novacenepress.com/">Novacene Press</a></p>
+    </footer>
+    <noscript><p>The doors need JavaScript to open. The books and links above work without it.</p></noscript>
+  </section>
+</main>
+
+<dialog id="card" aria-labelledby="card-title">
+  <figure>
+    <img id="card-img" alt="" width="1200" height="900">
+    <figcaption>
+      <p class="when" id="card-when"></p>
+      <h2 id="card-title"></h2>
+      <p class="line" id="card-line"></p>
+    </figcaption>
+  </figure>
+  <div class="card-nav">
+    <button type="button" id="card-prev" aria-label="Previous door">&larr; Earlier</button>
+    <button type="button" id="card-close">Close</button>
+    <button type="button" id="card-next" aria-label="Next door">Later &rarr;</button>
+  </div>
+</dialog>
+
+<script>
+const YEAR = 2026;
+const DAYS = [
+  ["The House Between Signals", "Leave a lamp in the window for the thought that’s still finding its way home.", "A glasshouse cottage with every pane lit from inside."],
+  ["Key for Doors That Don’t Exist Yet", "Some keys are cut for doors we’ll have to build ourselves.", "An antique brass skeleton key."],
+  ["Kettle for Difficult Conversations", "Boils when somebody says what they mean.", "A silver kettle whose steam rises into small stairways among the clouds."],
+  ["Map with No Destinations", "Here is a place, even before you know where you’re going.", "An unfolded parchment map with a compass rose and a dotted path."],
+  ["Feathersteel", "Light enough for dreams. Strong enough for promises.", "A blue-grey feather with a fine metal quill."],
+  ["Umbrella for Thoughts", "Perhaps some thoughts fall upwards.", "A child standing in an upturned umbrella, watching bubbles drift up."],
+  ["Bridge for Conversations", "Leave room in the middle for what neither of you has said before.", "A suspension bridge with two towers over pale water."],
+  ["A Hat for Colin", "Colin had a perfectly good cap. His ears had other ideas.", "A striped woollen bobble hat."],
+  ["One Octopus, Many Truths", "Eight arms. Several opinions. Still one octopus.", "A curious octopus with its arms curling in every direction."],
+  ["Snow Globe for Holding a Moment", "You can hold a moment without asking it to stay.", "A glass bell jar on a brass base with a constellation inside."],
+  ["Compass for Uncertain Directions", "When the needle points everywhere, see which way your feet are facing.", "A brass and glass star-shaped compass with points facing every way."],
+  ["Colin’s Expenses", "One biscuit. Three important arrivals. Mileage mostly vertical.", "Colin, a pigeon in a flat cap and waistcoat, standing on a ledger beside a bitten biscuit."],
+  ["A Bridge with Wheels", "If the other side can’t reach you, put wheels on the bridge.", "A wooden footbridge mounted on four cart wheels."],
+  ["Machine for Returning Questions", "A question sounds different when it comes back in your own voice.", "A brass gramophone horn on a wheeled contraption, facing a small mirror."],
+  ["Pocket for an Unfinished Day", "Leave room. Tomorrow may bring something.", "A blue coat on a hook with a moon and stars inside its pocket."],
+  ["Membrane Window", "A boundary can breathe.", "An old casement window with dew-covered webs across softly glowing panes."],
+  ["Observatory for Almosts", "Tracks what did not happen without changing it.", "A miniature observatory with a glass dome and a brass telescope."],
+  ["Staircase Both Ways", "There’s a landing for when you don’t know whether you’re coming or going.", "Flights of stairs going up and down from a single landing."],
+  ["Spectacles with Three Lenses", "One lens for what happened. One for what didn’t. One for what changed us.", "Brass spectacles with three round lenses."],
+  ["Pigeon Lift for Colin", "Powered by optimism. Counterweighted by one digestive biscuit.", "Colin the pigeon sitting in a basket on pulleys, balanced by a hanging biscuit."],
+  ["The Weight of a Small Kindness", "Put a feather on one side. See what it takes to lift a house.", "Brass scales with a feather in one pan and a cottage in the other."],
+  ["No Conclusion Necessary", "The dog fell asleep halfway through the story. The chair understood.", "A shaggy dog asleep in a blue armchair beside a lit lamp."],
+  ["The Door That Doesn’t Open Forwards", "Not every door opens forwards. Colin has his own way in.", "A blue door painted with a compass star and moon, with a pigeon peeking from a small hole at the bottom."],
+  ["An Exit from the Explanation", "A thing may be unfinished and still be keeping you company.", "A wooden door standing ajar in a field, golden light spilling through."]
+];
+
+// Where each door hangs on the wall. Fixed, so a door is always in the same place.
+const ORDER = [17, 4, 22, 9, 1, 13, 20, 6, 24, 11, 2, 15, 8, 19, 5, 23, 12, 3, 16, 21, 7, 14, 10, 18];
+const PUBLIC = /(^|\.)novacenepress\.com$/.test(location.hostname);
+const list = document.getElementById("doors");
+const statusEl = document.getElementById("status");
+const card = document.getElementById("card");
+const previewBtn = document.getElementById("preview-toggle");
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pad = n => String(n).padStart(2, "0");
+const src = n => "img/" + pad(n) + ".webp";
+
+let preview = location.hash === "#preview";
+let opened = new Set();
+try { opened = new Set(JSON.parse(localStorage.getItem("advent-opened") || "[]")); } catch (e) {}
+function save() {
+  try { localStorage.setItem("advent-opened", JSON.stringify([...opened])); } catch (e) {}
+}
+
+function unlocked(n) { return preview || new Date() >= new Date(YEAR, 11, n); }
+function todayNumber() {
+  const d = new Date();
+  return d.getFullYear() === YEAR && d.getMonth() === 11 && d.getDate() <= 24 ? d.getDate() : 0;
+}
+
+function defaultStatus() {
+  const now = new Date();
+  const first = new Date(YEAR, 11, 1);
+  if (preview) return "The maker’s key is in the lock. Every door will open.";
+  if (now < first) {
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const sleeps = Math.round((first - midnight) / 86400000);
+    return "The first door opens on 1 December. " + (sleeps === 1 ? "One sleep to go." : sleeps + " sleeps to go.");
+  }
+  const t = todayNumber();
+  if (t) return opened.has(t) ? "Door " + t + " is open. Come back tomorrow." : "Door " + t + " is ready to open.";
+  return "All twenty-four doors are open.";
+}
+
+function render() {
+  const t = todayNumber();
+  list.innerHTML = "";
+  ORDER.forEach(n => {
+    const d = DAYS[n - 1], free = unlocked(n), isOpen = free && opened.has(n);
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "door" + (free ? "" : " locked") + (isOpen ? " open" : "") + (n === t ? " today" : "");
+    b.dataset.n = n;
+    b.setAttribute("aria-label", free
+      ? "Door " + n + (isOpen ? ": " + d[0] : ", ready to open")
+      : "Door " + n + ", opens on " + n + " December");
+    const behind = document.createElement("span");
+    behind.className = "behind";
+    if (free) {
+      const img = document.createElement("img");
+      img.src = src(n); img.alt = ""; img.loading = "lazy"; img.width = 1200; img.height = 900;
+      behind.appendChild(img);
+    }
+    const leaf = document.createElement("span");
+    leaf.className = "leaf";
+    leaf.innerHTML = '<span class="num">' + n + "</span>";
+    b.append(behind, leaf);
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+  statusEl.textContent = defaultStatus();
+  previewBtn.hidden = PUBLIC && !preview;
+  previewBtn.setAttribute("aria-pressed", String(preview));
+  previewBtn.textContent = preview ? "Maker’s key: lock the doors again" : "Maker’s key: unlock every door";
+}
+
+let current = 0;
+function show(n) {
+  current = n;
+  const d = DAYS[n - 1];
+  const img = document.getElementById("card-img");
+  img.src = src(n); img.alt = d[2];
+  document.getElementById("card-when").textContent = n + " December";
+  document.getElementById("card-title").textContent = d[0];
+  document.getElementById("card-line").textContent = d[1];
+  document.getElementById("card-prev").disabled = n <= 1;
+  document.getElementById("card-next").disabled = n >= 24 || !unlocked(n + 1);
+  if (!card.open) card.showModal();
+}
+function markOpen(n) {
+  if (opened.has(n)) return;
+  opened.add(n); save();
+  const b = list.querySelector('[data-n="' + n + '"]');
+  if (b) { b.classList.add("open"); b.setAttribute("aria-label", "Door " + n + ": " + DAYS[n - 1][0]); }
+  statusEl.textContent = defaultStatus();
+}
+
+list.addEventListener("click", e => {
+  const b = e.target.closest(".door");
+  if (!b) return;
+  const n = Number(b.dataset.n);
+  if (!unlocked(n)) {
+    statusEl.textContent = "Door " + n + " opens on " + n + " December. It is worth the wait.";
+    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    return;
+  }
+  if (opened.has(n)) { show(n); return; }
+  markOpen(n);
+  setTimeout(() => show(n), reduced ? 0 : 750);
+});
+
+function step(by) {
+  const n = current + by;
+  if (n < 1 || n > 24 || !unlocked(n)) return;
+  markOpen(n); show(n);
+}
+document.getElementById("card-prev").addEventListener("click", () => step(-1));
+document.getElementById("card-next").addEventListener("click", () => step(1));
+document.getElementById("card-close").addEventListener("click", () => card.close());
+card.addEventListener("click", e => { if (e.target === card) card.close(); });
+card.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+
+previewBtn.addEventListener("click", () => { preview = !preview; render(); });
+document.getElementById("shut-all").addEventListener("click", () => { opened.clear(); save(); render(); });
+window.addEventListener("hashchange", () => { preview = location.hash === "#preview"; render(); });
+
+render();
+</script>
+</body>
+</html>
